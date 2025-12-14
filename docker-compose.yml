@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  # Scraper service - run once to collect job data
+  scraper:
+    build: .
+    container_name: job-scraper
+    volumes:
+      - ./data:/app/data
+      - .:/app
+    command: python scraper.py
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # Streamlit Dashboard
+  dashboard:
+    build: .
+    container_name: job-dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./dashboard.py:/app/dashboard.py
+    command: streamlit run dashboard.py --server.port=8501 --server.address=0.0.0.0
+    depends_on:
+      - scraper
